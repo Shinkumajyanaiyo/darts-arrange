@@ -1140,6 +1140,13 @@
       $("outerBull").addEventListener("click", () => { if (state.bull === "separate") throwDart({ label: "25", score: 25, type: "outer" }); });
       $("innerBull").addEventListener("click", () => throwDart({ label: "50", score: 50, type: "bull" }));
       $("miss").addEventListener("click", () => throwDart({ label: "MISS", score: 0, type: "miss" }));
+      document.querySelectorAll("[data-mult]").forEach(b => b.addEventListener("click", () => {
+        state.mult = b.dataset.mult;
+
+        document.querySelectorAll("[data-mult]").forEach(x =>
+          x.classList.toggle("active", x === b)
+        );
+      }));
       document.querySelectorAll("[data-group]").forEach(b => b.addEventListener("click", () => {
         const group = b.dataset.group;
         state[group] = b.dataset.value;
