@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="ja">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="3本以内で上がれる数字だけが出題される、ダーツアレンジのイメージトレーニングアプリ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>DARTS ARRANGE</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101820;
+      --panel: #192630;
+      --panel2: #223440;
+      --line: #344955;
+      --text: #f3f7f8;
+      --muted: #a9bac3;
+      --accent: #55d6a2;
+      --danger: #ff7474;
+      --gold: #f5c96a
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: linear-gradient(160deg, #14212b, #0d151c 65%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      min-height: 100vh
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer
+    }
+
+    .app {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 20px 16px calc(30px + env(safe-area-inset-bottom))
+    }
+
+    header {
+      text-align: center;
+      padding: 12px 0 22px
+    }
+
+    .brand {
+      font-weight: 900;
+      letter-spacing: .16em;
+      font-size: clamp(23px, 6vw, 31px)
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .22em;
+      margin-top: 5px
+    }
+
+    .panel {
+      background: rgba(25, 38, 48, .96);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 18px;
+      margin: 12px 0;
+      box-shadow: 0 12px 30px #0003
+    }
+
+    h2 {
+      font-size: 16px;
+      margin: 0 0 13px
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .choice {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 15px 10px;
+      text-align: left;
+      min-height: 78px
+    }
+
+    .choice strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 5px
+    }
+
+    .choice small {
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .choice.active {
+      border: 2px solid var(--accent);
+      padding: 14px 9px;
+      background: #1d3a38
+    }
+
+    .full {
+      width: 100%;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #092018;
+      font-weight: 800;
+      padding: 15px;
+      margin-top: 16px
+    }
+
+    .secondary {
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-weight: 700
+    }
+
+    .screen {
+      display: none
+    }
+
+    .screen.active {
+      display: block
+    }
+
+    .score-wrap {
+      text-align: center;
+      padding: 14px 0 8px
+    }
+
+    .score {
+      font-size: clamp(70px, 20vw, 100px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: -.06em;
+      font-variant-numeric: tabular-nums
+    }
+
+    .score-label {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .16em;
+      margin-top: 7px
+    }
+
+    .meta {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 14px
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 5px 10px;
+      color: var(--muted);
+      font-size: 11px
+    }
+
+    .darts {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0
+    }
+
+    .dart {
+      background: #111c24;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      padding: 12px 5px;
+      text-align: center;
+      min-height: 68px
+    }
+
+    .dart .n {
+      font-size: 11px;
+      color: var(--muted)
+    }
+
+    .dart .v {
+      font-weight: 800;
+      font-size: 21px;
+      margin-top: 3px
+    }
+
+    .dart.done {
+      border-color: var(--accent);
+      background: #17352f
+    }
+
+    .dart.current {
+      outline: 2px solid var(--gold)
+    }
+
+    .remaining {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      padding-top: 13px
+    }
+
+    .remaining strong {
+      font-size: 25px;
+      font-variant-numeric: tabular-nums
+    }
+
+    .mults {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0
+    }
+
+    .mult {
+      padding: 12px 5px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--panel2);
+      color: var(--text);
+      font-weight: 800
+    }
+
+    .mult.active {
+      background: var(--accent);
+      color: #092018;
+      border-color: var(--accent)
+    }
+
+    .numbers {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px
+    }
+
+    .num {
+      border: 1px solid var(--line);
+      background: #263946;
+      color: var(--text);
+      border-radius: 10px;
+      min-height: 47px;
+      font-size: 17px;
+      font-weight: 750
+    }
+
+    .num:active,
+    .mult:active,
+    .choice:active {
+      transform: scale(.97)
+    }
+
+    .bulls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px
+    }
+
+    .bulls button {
+      border: 1px solid #78653a;
+      background: #3b3422;
+      color: #ffe2a0;
+      border-radius: 10px;
+      padding: 12px 5px;
+      font-weight: 800
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px
+    }
+
+    .actions button {
+      flex: 1
+    }
+
+    .notice {
+      border-radius: 13px;
+      padding: 13px;
+      text-align: center;
+      font-weight: 800;
+      margin-top: 13px
+    }
+
+    .success {
+      background: #173d31;
+      color: #8ef0c2;
+      border: 1px solid #287b5b
+    }
+
+    .fail {
+      background: #41272a;
+      color: #ffaaaa;
+      border: 1px solid #85454b
+    }
+
+    .info {
+      background: #263541;
+      color: #d3e0e7
+    }
+
+    .result-title {
+      font-size: 25px;
+      margin: 3px 0 8px
+    }
+
+    .hidden {
+      display: none !important
+    }
+
+    footer {
+      text-align: center;
+      color: #71838d;
+      font-size: 10px;
+      padding: 18px 0
+    }
+
+    @media(min-width:560px) {
+      .app {
+        padding-top: 28px
+      }
+
+      .panel {
+        padding: 22px
+      }
+
+      .numbers {
+        gap: 9px
+      }
+
+      .num {
+        min-height: 52px
+      }
+    }
+
+    /* Desktop layout: keep the score and the keypad visible together. */
+    @media (min-width: 850px) {
+      body {
+        display: flex;
+        justify-content: center;
+        align-items: center
+      }
+
+      .app {
+        width: 100%;
+        max-width: 1180px;
+        min-height: 100vh;
+        margin: 0 auto;
+        padding: 16px 28px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      header {
+        padding: 2px 0 12px
+      }
+
+      #settings.screen.active {
+        width: 100%;
+        max-width: 680px;
+        margin-left: auto;
+        margin-right: auto
+      }
+
+      #game.screen.active {
+        width: 100%;
+        max-width: 1180px;
+        margin-left: auto;
+        margin-right: auto
+      }
+
+      .brand {
+        font-size: 27px
+      }
+
+      #game.screen.active {
+        display: grid;
+        grid-template-columns: minmax(300px, .82fr) minmax(480px, 1.18fr);
+        grid-template-rows: auto auto;
+        column-gap: 16px;
+        align-items: start;
+      }
+
+      #game>.panel:first-child {
+        grid-column: 1;
+        grid-row: 1 / span 2
+      }
+
+      #inputPanel,
+      #resultPanel {
+        grid-column: 2;
+        grid-row: 1
+      }
+
+      #resultPanel {
+        grid-row: 1
+      }
+
+      .panel {
+        margin: 7px 0;
+        padding: 15px
+      }
+
+      .score-wrap {
+        padding: 5px 0 3px
+      }
+
+      .score {
+        font-size: clamp(64px, 7vw, 86px)
+      }
+
+      .darts {
+        margin: 10px 0
+      }
+
+      .dart {
+        min-height: 58px;
+        padding: 8px 5px
+      }
+
+      .remaining {
+        padding-top: 9px
+      }
+
+      .remaining strong {
+        font-size: 22px
+      }
+
+      .mults {
+        margin: 7px 0
+      }
+
+      .mult {
+        padding: 10px 5px
+      }
+
+      .numbers {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px
+      }
+
+      .num {
+        min-height: 42px
+      }
+
+      .bulls {
+        margin-top: 8px
+      }
+
+      .bulls button {
+        padding: 10px 5px
+      }
+
+      .actions {
+        margin-top: 9px
+      }
+    }
+
+    @media (min-width:850px) and (max-height:800px) {
+      .app {
+        padding-top: 8px
+      }
+
+      header {
+        padding-bottom: 5px
+      }
+
+      .panel {
+        padding: 12px
+      }
+
+      .score {
+        font-size: 64px
+      }
+
+      .dart {
+        min-height: 51px
+      }
+
+      .num {
+        min-height: 37px
+      }
+    }
+
+
+    /* Keep the input and result states in one fixed-height slot. */
+    #inputPanel {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    #inputControls,
+    #resultPanel {
+      grid-area: 1 / 1;
+      min-height: 440px;
+    }
+
+    #inputControls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .result-state {
+      min-height: 440px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: stretch;
+      text-align: center;
+      padding: 18px 4px;
+    }
+
+    .result-title {
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 900
+    }
+
+    .result-state .hint {
+      margin: 8px 0 22px
+    }
+
+    .result-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      align-items: stretch
+    }
+
+    .result-actions .full,
+    .result-actions .secondary {
+      margin: 0;
+      width: 100%;
+      min-height: 48px
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">DARTS ARRANGE</div>
+      <div class="sub">CHECKOUT IMAGINATION TRAINING</div>
+    </header>
+
+    <section id="settings" class="screen active">
+      <div class="panel">
+        <h2>① ブルの種類</h2>
+        <div class="choice-grid">
+          <button class="choice active" data-group="bull" data-value="separate"><strong>セパレートブル</strong><small>アウター25 /
+              インナー50</small></button>
+          <button class="choice" data-group="bull"
+            data-value="fat"><strong>ファットブル</strong><small>ブル全体50</small></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>② アウトルール</h2>
+        <div class="choice-grid">
+          <button class="choice" data-group="out"
+            data-value="straight"><strong>ストレートアウト</strong><small>最後はどのエリアでもOK</small></button>
+          <button class="choice active" data-group="out"
+            data-value="double"><strong>ダブルアウト</strong><small>最後はダブルまたはインナーブル</small></button>
+          <button class="choice" data-group="out"
+            data-value="master"><strong>マスターアウト</strong><small>最後はダブル・トリプル・インナーブル</small></button>
+        </div>
+        <p class="hint">選んだルールで3本以内に上がれる数字だけを出題します。出題範囲は1〜180です。</p>
+        <button id="start" class="full">練習を開始する</button>
+      </div>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="panel">
+        <div class="score-wrap">
+          <div id="target" class="score">121</div>
+          <div class="score-label">REMAINING SCORE</div>
+          <div class="meta"><span id="bullTag" class="pill">セパレートブル</span><span id="outTag" class="pill">ダブルアウト</span>
+          </div>
+        </div>
+        <div class="darts" id="dartSlots">
+          <div class="dart current">
+            <div class="n">1投目</div>
+            <div class="v">—</div>
+          </div>
+          <div class="dart">
+            <div class="n">2投目</div>
+            <div class="v">—</div>
+          </div>
+          <div class="dart">
+            <div class="n">3投目</div>
+            <div class="v">—</div>
+          </div>
+        </div>
+        <div class="remaining"><span class="hint">現在の残り点数</span><strong id="remaining">121</strong></div>
+        <div id="feedback" class="notice info hidden"></div>
+      </div>
+
+      <div class="panel" id="inputPanel">
+        <div id="inputControls">
+          <h2>倍率を選択</h2>
+          <div class="mults">
+            <button class="mult active" data-mult="S">S SINGLE</button>
+            <button class="mult" data-mult="D">D DOUBLE</button>
+            <button class="mult" data-mult="T">T TRIPLE</button>
+          </div>
+          <h2 style="margin-top:17px">数字を選択</h2>
+          <div class="numbers" id="numbers"></div>
+          <div class="bulls">
+            <button id="outerBull">25 OUTER</button>
+            <button id="innerBull">50 BULL</button>
+            <button id="miss">MISS</button>
+          </div>
+          <div class="actions">
+            <button id="undo" class="secondary">1投戻す</button>
+            <button id="restart" class="secondary">設定に戻る</button>
+          </div>
+        </div>
+        <div id="resultPanel" class="result-state hidden">
+          <div id="resultTitle" class="result-title">CHECKOUT!</div>
+          <p id="resultText" class="hint"></p>
+          <div class="result-actions">
+            <button id="next" class="full">次の問題へ</button>
+            <button id="backSettings" class="secondary">設定を変更する</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <footer>3本以内のチェックアウトを考えるイメージトレーニング</footer>
+  </main>
+  <script>
+
+    // Original arcade-style sound effects (Web Audio API) and award callouts.
+    // Audio is initialized from the user's Start button, so it can work on mobile browsers too.
+    let audioContext = null;
+    function getAudioContext() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!audioContext) audioContext = new AudioCtx();
+      if (audioContext.state === "suspended") audioContext.resume().catch(() => { });
+      return audioContext;
+    }
+
+
+    function playTone(freq, startOffset = 0, duration = 0.09, wave = "triangle", volume = 0.075, endFreq = null) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const start = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, start);
+      if (endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(1, endFreq), start + duration);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.max(500, freq * 2.4), start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume, start + 0.006);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(start); osc.stop(start + duration + 0.02);
+    }
+
+    function playImpact(freq, startOffset = 0, volume = 0.12, duration = 0.07) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const t = ctx.currentTime + startOffset;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(freq * 1.8, t);
+      osc.frequency.exponentialRampToValueAtTime(freq, t + duration);
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(2400, t);
+      filter.frequency.exponentialRampToValueAtTime(650, t + duration);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(volume, t + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+      osc.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + duration + 0.01);
+    }
+
+    function playBullSound(inner = false) {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+
+      playImpact(inner ? 115 : 95, 0, inner ? 0.19 : 0.14, 0.10);
+
+      playTone(inner ? 980 : 760, 0, 0.16, "triangle", inner ? 0.13 : 0.10, inner ? 480 : 390);
+      playTone(inner ? 1560 : 1250, 0.012, 0.09, "sine", inner ? 0.10 : 0.075, inner ? 900 : 720);
+      playTone(inner ? 520 : 420, 0.025, 0.23, "sine", inner ? 0.11 : 0.085, inner ? 180 : 150);
+    }
+
+
+    const dartSounds = {
+      single: "sounds/s.wav",
+      double: "sounds/d.wav",
+      triple: "sounds/t.wav",
+      bull: "sounds/bull.wav",
+      clear: "sounds/c.wav",
+      bust: "sounds/m.wav"
+    };
+
+    function playSoundFile(path, volume = 1) {
+      return new Promise(resolve => {
+        const audio = new Audio(path);
+        audio.volume = volume;
+
+        audio.addEventListener("ended", resolve, { once: true });
+        audio.addEventListener("error", resolve, { once: true });
+
+        audio.play().catch(error => {
+          console.log("効果音の再生に失敗しました:", error);
+          resolve();
+        });
+      });
+    }
+
+
+
+    function playHitSound(item) {
+      if (item.type === "miss") {
+        playTone(245, 0, 0.055, "square", 0.035, 180);
+        return new Promise(resolve => setTimeout(resolve, 100));
+      }
+
+      if (item.type === "bull" || item.type === "outer") {
+        return playSoundFile(dartSounds.bull);
+      }
+
+      if (item.type === "triple") {
+        return playSoundFile(dartSounds.triple);
+      }
+
+      if (item.type === "double") {
+        return playSoundFile(dartSounds.double);
+      }
+
+      return playSoundFile(dartSounds.single);
+    }
+
+
+
+    function announceAwards(awards) {
+      if (!awards.length) return;
+      awards.forEach((award, i) => playAwardSound(award, i * 0.62));
+    }
+
+    function detectTurnAwards(checkout = false) {
+      const darts = state.throws, awards = [];
+      if (darts.length === 3) {
+        const allT20 = darts.every(d => d.label === "T20");
+        const allBulls = darts.every(d => d.type === "bull");
+        const sameBed = darts.every(d => d.label === darts[0].label) && ["single", "double", "triple"].includes(darts[0].type);
+        if (allT20) awards.push("TON 80");
+        else if (allBulls) awards.push("HAT TRICK");
+        else if (sameBed) awards.push("THREE IN A BED");
+      }
+      if (checkout && state.target >= 100) awards.push("HIGH OUT");
+      announceAwards(awards);
+    }
+
+    const state = { bull: "separate", out: "double", mult: "S", target: 0, remaining: 0, throws: [], finished: false, lastTarget: null };
+    const $ = id => document.getElementById(id);
+    const outNames = { straight: "ストレートアウト", double: "ダブルアウト", master: "マスターアウト" };
+    const bullNames = { separate: "セパレートブル", fat: "ファットブル" };
+    function segments() {
+      const a = [];
+      for (let n = 1; n <= 20; n++) { a.push({ label: "S" + n, score: n, type: "single" }); a.push({ label: "D" + n, score: 2 * n, type: "double" }); a.push({ label: "T" + n, score: 3 * n, type: "triple" }); }
+      if (state.bull === "separate") a.push({ label: "25", score: 25, type: "outer" });
+      a.push({ label: "50", score: 50, type: "bull" });
+      return a;
+    }
+    function canFinish(type) {
+      if (state.out === "straight") return true;
+      if (state.out === "double") return type === "double" || type === "bull";
+      return type === "double" || type === "triple" || type === "bull";
+    }
+    function validTargets() {
+      const all = segments(), finish = all.filter(x => canFinish(x.type));
+      const sums = new Set();
+      // 1投で上がれる
+      for (const f of finish) sums.add(f.score);
+      // 2〜3投。途中の投で残り1、0以下にならないこと。
+      for (const f of finish) {
+        for (const a of all) {
+          const r1 = f.score + a.score;
+          if (r1 <= 180 && r1 > 0 && !(state.out !== "straight" && 180 - r1 === 1)) sums.add(r1);
+          for (const b of all) {
+            const total = f.score + a.score + b.score;
+            if (total <= 180 && total > 0) {
+              const afterFirst = 180; // validation below is done for each target in the range
+            }
+          }
+        }
+      }
+      // すべての出題候補について、前2投の合計 + 最後の合法フィニッシュを検証
+      const reachable = new Set();
+      for (let target = 1; target <= 180; target++) {
+        // 1投 finish
+        if (finish.some(f => f.score === target)) { reachable.add(target); continue; }
+        let ok = false;
+        // 2投 finish
+        for (const a of all) {
+          const rem = target - a.score;
+          if (rem > 0 && !(state.out !== "straight" && rem === 1) && finish.some(f => f.score === rem)) { ok = true; break; }
+        }
+        // 3投 finish
+        if (!ok) {
+          outer: for (const a of all) {
+            const r1 = target - a.score;
+            if (r1 <= 0 || (state.out !== "straight" && r1 === 1)) continue;
+            for (const b of all) {
+              const rem = r1 - b.score;
+              if (rem <= 0 || (state.out !== "straight" && rem === 1)) continue;
+              if (finish.some(f => f.score === rem)) { ok = true; break outer; }
+            }
+          }
+        }
+        if (ok) reachable.add(target);
+      }
+      return [...reachable];
+    }
+    function newQuestion() {
+      const pool = validTargets().filter(n => n !== state.lastTarget);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      state.lastTarget = pick; state.target = pick; state.remaining = pick; state.throws = []; state.finished = false;
+      $("target").textContent = pick; $("remaining").textContent = pick;
+      $("bullTag").textContent = bullNames[state.bull]; $("outTag").textContent = outNames[state.out];
+      $("outerBull").classList.toggle("hidden", state.bull === "fat");
+      $("feedback").classList.add("hidden"); $("resultPanel").classList.add("hidden"); $("inputControls").classList.remove("hidden");
+      renderThrows();
+    }
+    function renderThrows() {
+      const slots = $("dartSlots"); slots.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const t = state.throws[i];
+        const div = document.createElement("div"); div.className = "dart" + (t ? " done" : "") + (i === state.throws.length && !state.finished ? " current" : "");
+        div.innerHTML = `<div class="n">${i + 1}投目</div><div class="v">${t ? t.label : "—"}</div>`;
+        slots.appendChild(div);
+      }
+      $("remaining").textContent = state.remaining;
+      $("undo").disabled = state.throws.length === 0 || state.finished;
+      $("undo").style.opacity = $("undo").disabled ? ".45" : "1";
+    }
+    function showResult(success, title, msg) {
+      state.finished = true; $("inputControls").classList.add("hidden"); $("resultPanel").classList.remove("hidden");
+      $("resultTitle").textContent = title; $("resultTitle").style.color = success ? "var(--accent)" : "var(--danger)";
+      $("resultText").textContent = msg;
+    }
+    function throwDart(item) {
+      if (state.finished || state.throws.length >= 3) return;
+
+      const before = state.remaining;
+
+      state.throws.push(item);
+
+      // 投げた音を再生
+      const hitSound = playHitSound(item);
+
+      const after = before - item.score;
+      state.remaining = after;
+
+      renderThrows();
+
+      if (after === 0) {
+        if (canFinish(item.type)) {
+          $("feedback").textContent = "CHECKOUT SUCCESS!";
+          $("feedback").className = "notice success";
+
+          showResult(
+            true,
+            "CHECKOUT SUCCESS!",
+            `${state.throws.map(x => x.label).join(" → ")} で上がり！`
+          );
+
+          // 投げた音が終わってから成功音
+          hitSound.then(() => playSoundFile(dartSounds.clear));
+
+        } else {
+          $("feedback").textContent = "BUST";
+          $("feedback").className = "notice fail";
+
+          showResult(
+            false,
+            "BUST",
+            `最後の${item.label}では上がれません。今回は失敗です。`
+          );
+
+          // 投げた音が終わってから失敗音
+          hitSound.then(() => playSoundFile(dartSounds.bust));
+        }
+
+        return;
+      }
+
+      if (after < 0 || (state.out !== "straight" && after === 1)) {
+        $("feedback").textContent = "BUST";
+        $("feedback").className = "notice fail";
+
+        showResult(
+          false,
+          "BUST",
+          after === 1
+            ? "残り1点になったためバーストです。"
+            : "残り点数を超えたためバーストです。"
+        );
+
+        // 投げた音が終わってから失敗音
+        hitSound.then(() => playSoundFile(dartSounds.bust));
+
+        return;
+      }
+
+      if (state.throws.length === 3) {
+        detectTurnAwards(false);
+
+        $("feedback").textContent = "3投終了";
+        $("feedback").className = "notice fail";
+
+        showResult(
+          false,
+          "NOT CHECKED OUT",
+          `3投終了。残り${after}点です。`
+        );
+      }
+    }
+    function buildButtons() {
+      const root = $("numbers");
+      for (let n = 1; n <= 20; n++) {
+        const b = document.createElement("button"); b.className = "num"; b.textContent = n;
+        b.addEventListener("click", () => throwDart({ label: state.mult + n, score: n * (state.mult === "S" ? 1 : state.mult === "D" ? 2 : 3), type: state.mult === "S" ? "single" : state.mult === "D" ? "double" : "triple" }));
+        root.appendChild(b);
+      }
+      $("outerBull").addEventListener("click", () => { if (state.bull === "separate") throwDart({ label: "25", score: 25, type: "outer" }); });
+      $("innerBull").addEventListener("click", () => throwDart({ label: "50", score: 50, type: "bull" }));
+      $("miss").addEventListener("click", () => throwDart({ label: "MISS", score: 0, type: "miss" }));
+      document.querySelectorAll("[data-mult]").forEach(b => b.addEventListener("click", () => {
+        state.mult = b.dataset.mult; document.querySelectorAll("[data-mult]").forEach(x => x.classList.toggle("active", x === b));
+      }));
+      document.querySelectorAll("[data-group]").forEach(b => b.addEventListener("click", () => {
+        const group = b.dataset.group; state[group] = b.dataset.value;
+        document.querySelectorAll(`[data-group="${group}"]`).forEach(x => x.classList.toggle("active", x === b));
+      }));
+    }
+    function showScreen(id) { document.querySelectorAll(".screen").forEach(x => x.classList.remove("active")); $(id).classList.add("active"); }
+    $("start").addEventListener("click", () => { getAudioContext(); showScreen("game"); newQuestion(); });
+    $("next").addEventListener("click", newQuestion);
+    $("restart").addEventListener("click", () => showScreen("settings"));
+    $("backSettings").addEventListener("click", () => showScreen("settings"));
+    $("undo").addEventListener("click", () => {
+      if (!state.throws.length || state.finished) return;
+      const t = state.throws.pop(); state.remaining += t.score; renderThrows();
+    });
+    buildButtons();
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(() => { });
+  </script>
+</body>
+
+</html>
