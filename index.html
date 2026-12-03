@@ -930,6 +930,8 @@
 
     function announceAwards(awards) {
       if (!awards.length) return;
+      if (typeof playAwardSound !== "function") return;
+
       awards.forEach((award, i) => playAwardSound(award, i * 0.62));
     }
 
