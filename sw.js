@@ -1,5 +1,5 @@
 
-const CACHE = "darts-arrange-v7";
+const CACHE = "darts-arrange-v8";
 
 const FILES = [
     "./",
